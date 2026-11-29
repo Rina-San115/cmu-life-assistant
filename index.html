@@ -436,7 +436,6 @@
     let recognition = null;
     let isRecording = false;
 
-    // 解析行程字串中的日期與時間，轉為可排序的時間戳記（由早到晚）
     function parseScheduleTimestamp(timeStr) {
       if (!timeStr) return Number.MAX_SAFE_INTEGER;
       const dateMatch = timeStr.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
@@ -450,7 +449,6 @@
         const minute = timeMatch ? parseInt(timeMatch[2], 10) : 59;
         return new Date(year, month, day, hour, minute).getTime();
       }
-      // 若為「每天 23:30」等無特定日期的固定提醒，排在有明確日期的行程之後，並依時間排序
       if (timeMatch) {
         const hour = parseInt(timeMatch[1], 10);
         const minute = parseInt(timeMatch[2], 10);
@@ -954,16 +952,27 @@ ${shuttleInfo}
     function exportToPDF() {
       const element = document.getElementById("exportable-area");
       const noPrintElements = document.querySelectorAll(".no-print");
-      
+      const cards = element.querySelectorAll(".card");
+
       noPrintElements.forEach(el => el.style.display = "none");
+      cards.forEach(card => {
+        card.style.padding = "14px";
+        card.style.marginBottom = "12px";
+      });
 
       const todayFileName = `CMU_智慧生活行程表_${new Date().toISOString().slice(0, 10)}.pdf`;
       const opt = {
-        margin: 10,
+        margin: 8,
         filename: todayFileName,
         image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          scrollY: 0,
+          scrollX: 0
+        },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["avoid-all", "css", "legacy"] }
       };
 
       html2pdf().set(opt).from(element).save().then(() => {
@@ -973,6 +982,10 @@ ${shuttleInfo}
           } else {
             el.style.display = "";
           }
+        });
+        cards.forEach(card => {
+          card.style.padding = "";
+          card.style.marginBottom = "";
         });
       });
     }
