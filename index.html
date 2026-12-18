@@ -686,6 +686,26 @@
       return Number.MAX_SAFE_INTEGER;
     }
 
+
+    // 強制校準 AI 回傳的星期幾，避免模型產生日期與星期兜不攏的幻覺
+    function fixWeekdayInTimeString(timeStr) {
+      if (!timeStr) return timeStr;
+      const m = timeStr.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (!m) return timeStr;
+      const year = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10) - 1;
+      const day = parseInt(m[3], 10);
+      const d = new Date(year, month, day);
+      if (isNaN(d.getTime())) return timeStr;
+      const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+      const realWd = weekdays[d.getDay()];
+      // 若字串中有 (星期X) 或 (週X)，強制替換為真實星期幾
+      if (/\((?:星期|週)[一二三四五六日天]\)/.test(timeStr)) {
+        return timeStr.replace(/\((?:星期|週)[一二三四五六日天]\)/, `(${realWd})`);
+      }
+      return timeStr;
+    }
+
     function sortSchedulesChronologically() {
       schedules.sort((a, b) => parseScheduleTimestamp(a.time) - parseScheduleTimestamp(b.time));
     }
@@ -716,8 +736,7 @@
         const dayHint = i === 0 ? "（今天）" : i === 1 ? "（明天）" : i === 2 ? "（後天）" : "";
         lines.push(`${weekTag} ${yyyy}-${mm}-${dd} ${wd}${dayHint}`);
       }
-      return lines.join("
-");
+      return lines.join("\n");
     }
 
     // 解析固定課表，只抓出「今天起到本週日」尚未結束、且需要搭接駁車（互助／英才）的課程
@@ -752,8 +771,7 @@
         };
       }
 
-      const lines = raw.split(/
-+/).map(l => l.trim()).filter(Boolean);
+      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
       const parsedCourses = [];
 
       for (const line of lines) {
@@ -871,12 +889,10 @@
         const firstStart = info.starts.sort()[0];
         const lastEnd = info.ends.sort().reverse()[0];
         const pair = recommendShuttlePair(dateStr, firstStart, lastEnd);
-        lines.push(`• ${dateStr} (${info.wd})【${info.titles.join("、")}】：
-  去程搭 ${pair.go} 水湳→英才 ｜ 回程搭 ${pair.back} 英才→水湳`);
+        lines.push(`• ${dateStr} (${info.wd})【${info.titles.join("、")}】：\n  去程搭 ${pair.go} 水湳→英才 ｜ 回程搭 ${pair.back} 英才→水湳`);
       }
 
-      const finalText = lines.join("
-");
+      const finalText = lines.join("\n");
       box.textContent = finalText;
       localStorage.setItem("cmu_shuttle_rec", finalText);
     }
@@ -968,7 +984,10 @@
             ? schedules.filter(s => !s.title.includes("取消") && !s.title.includes("停課") && (s.title.includes("英才") || s.title.includes("互助"))).map(s => `${s.time} ${s.title}`).join("；")
             : "本週剩餘時間皆在水湳校區活動，無須前往英才校區";
 
-          const prompt = `請根據台中水湳校區目前 ${sCur.temperature_2m}°C（體感 ${sCur.apparent_temperature}°C、風速 ${sCur.wind_speed_10m} km/h、降雨機率 ${sDaily.precipitation_probability_max[0]}%）${needYingcai ? `以及英才校區 ${yCur.temperature_2m}°C（降雨機率 ${yDaily.precipitation_probability_max[0]}%）` : ""}，結合學生的跨校區行程狀態：「${tripSummary}」，寫一段約 60-80 字自然貼心的穿衣與帶傘提醒（水湳較空曠風大）。不要條列式。`;
+          const now = new Date();
+          const wDays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+          const todayWeatherStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}（${wDays[now.getDay()]}）`;
+          const prompt = `今天是：${todayWeatherStr}。請根據台中水湳校區目前 ${sCur.temperature_2m}°C（體感 ${sCur.apparent_temperature}°C、風速 ${sCur.wind_speed_10m} km/h、降雨機率 ${sDaily.precipitation_probability_max[0]}%）${needYingcai ? `以及英才校區 ${yCur.temperature_2m}°C（降雨機率 ${yDaily.precipitation_probability_max[0]}%）` : ""}，結合學生的未來跨校區行程狀態：「${tripSummary}」，寫一段約 60-80 字自然貼心的「今日」穿衣與帶傘提醒（請務必對照今天是 ${todayWeatherStr}，不要把其他日期的行程誤說成今天要去的，並留意水湳較空曠風大）。不要條列式。`;
 
           const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
@@ -1075,10 +1094,15 @@
         ? schedules.map(s => `${s.time} ${s.title}`).join("；")
         : (fixedTimetable ? `參考固定課表：${fixedTimetable}` : "目前處於自由彈性的一天");
 
+      const now = new Date();
+      const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}（${weekdays[now.getDay()]}）`;
+
       const tarotPrompt = `你是一位溫暖、懂心理學且說話自然貼心的塔羅占卜師。
+今天是：${todayStr}。
 使用者今天從三張牌中翻開了：「${chosen.name}（${orientation}）」，核心牌義是「${baseMeaning}」。
-使用者目前的課表與行程為：「${scheduleSummary}」。
-請寫一段約 100-130 字的今日運勢與溫暖小語，將牌義自然融入他今天的行程與生活節奏中（如果有健康用藥或跨校區上課，也可以順便溫柔提醒照顧身體與時間）。不要使用條列式，用自然流暢的段落文字呈現即可。`;
+使用者目前的課表與未來行程清單為：「${scheduleSummary}」。
+請寫一段約 100-130 字的今日運勢與溫暖小語，將牌義自然融入他的生活節奏中（請務必對照今天的日期 ${todayStr}，不要把其他日期的課程或活動誤說成今天要做的事）。不要使用條列式，用自然流暢的段落文字呈現即可。`;
 
       try {
         const textModel = await getAvailableTextModel(apiKey);
@@ -1133,7 +1157,10 @@
 
       const savedSchedules = localStorage.getItem("cmu_schedules");
       if (savedSchedules) {
-        schedules = JSON.parse(savedSchedules);
+        schedules = JSON.parse(savedSchedules).map(s => ({
+          ...s,
+          time: s.time ? fixWeekdayInTimeString(s.time) : s.time
+        }));
       }
 
       // 每次開啟網頁自動同步「今天起到本週日需搭接駁車且未結束的課程」
@@ -1455,6 +1482,9 @@ ${shuttleInfo}
                 }
                 return true;
               });
+            }
+            if (newItem.time) {
+              newItem.time = fixWeekdayInTimeString(newItem.time);
             }
             schedules.push(newItem);
           }
