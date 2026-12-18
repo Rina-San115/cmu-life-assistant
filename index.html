@@ -162,12 +162,6 @@
       background: #fecaca;
     }
 
-    .btn-tarot {
-      background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
-      padding: 12px 24px;
-      font-size: 1rem;
-    }
-
     .input-actions {
       display: flex;
       gap: 10px;
@@ -222,6 +216,16 @@
       gap: 10px;
     }
 
+    .schedule-item.auto-class {
+      border-left-color: #0ea5e9;
+      background: #f0f9ff;
+    }
+
+    .schedule-item.cancelled-item {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+
     .schedule-tag {
       display: inline-block;
       background: #e0f2fe;
@@ -231,6 +235,11 @@
       border-radius: 6px;
       margin-bottom: 4px;
       font-weight: 600;
+    }
+
+    .schedule-tag.tag-cancelled {
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     .shuttle-box {
@@ -251,13 +260,151 @@
       margin-bottom: 8px;
     }
 
+    /* 天氣與穿衣提醒區塊 */
+    .weather-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .weather-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .weather-campus-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .weather-campus-box.active-yingcai {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .weather-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .weather-temp {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .weather-advice-box {
+      background: #f0f9ff;
+      border-left: 4px solid #0284c7;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      color: #1e293b;
+      line-height: 1.65;
+    }
+
+    /* 三選一 3D 塔羅牌互動區 */
     .tarot-area {
       text-align: center;
       padding: 8px 0;
     }
 
+    .tarot-cards-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+      perspective: 1000px;
+    }
+
+    .tarot-slot {
+      width: 140px;
+      height: 210px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .tarot-slot:hover:not(.locked) {
+      transform: translateY(-6px);
+    }
+
+    .tarot-slot.dimmed {
+      opacity: 0.42;
+      transform: scale(0.95);
+    }
+
+    .tarot-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .tarot-slot.flipped .tarot-inner {
+      transform: rotateY(180deg);
+    }
+
+    .tarot-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-shadow: 0 6px 16px rgba(30, 41, 59, 0.12);
+    }
+
+    .tarot-back {
+      background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 50%, #0284c7 100%);
+      color: #e0e7ff;
+      border: 2px solid #93c5fd;
+    }
+
+    .tarot-back-pattern {
+      width: 100%;
+      height: 100%;
+      border: 1px dashed rgba(255, 255, 255, 0.5);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tarot-front {
+      background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+      color: #1e293b;
+      border: 2px solid #818cf8;
+      transform: rotateY(180deg);
+    }
+
+    .tarot-symbol {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+      transition: transform 0.3s;
+    }
+
+    .tarot-symbol.reversed-symbol {
+      transform: rotate(180deg);
+    }
+
     .tarot-result {
-      margin-top: 18px;
+      margin-top: 16px;
       padding: 18px;
       background: linear-gradient(135deg, #f0f9ff 0%, #eef2ff 100%);
       border-radius: 14px;
@@ -288,7 +435,7 @@
   <div class="container">
     <header>
       <h1>個人化智慧生活助理</h1>
-      <p>固定課表長期記憶、跨校區接駁車推薦與每日塔羅運勢指引</p>
+      <p>雙校區課表與接駁車推薦、即時天氣穿搭及每日塔羅運勢指引</p>
     </header>
 
     <!-- 1. Groq API 設定區 -->
@@ -313,18 +460,18 @@
         </label>
       </div>
       <p id="timetableStatus" style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">
-        你可以直接貼上或修改你的每週固定課程與校區，按儲存後以後 AI 都會自動參考這裡！
+        你可以直接貼上或修改你的每週固定課程與校區，儲存後系統會自動把「今天起到本週日需搭接駁車（英才／互助）的未上課程」列進下方行程！
       </p>
-      <textarea id="fixedTimetable" rows="5" placeholder="例如：&#10;在互助上的課都要搭接駁車去英才上課，下課後返回水湳。其餘課程（開懷、卓越、室外體育場）都在水湳校區。&#10;星期一 08:10-10:00 英文B 開懷2樓204..."></textarea>
-      <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+      <textarea id="fixedTimetable" rows="5" placeholder="例如：&#10;在互助上的課都要搭接駁車去英才上課，下課後返回水湳。其餘課程（開懷、卓越、室外體育場）都在水湳校區。&#10;星期三 13:10-15:00 微積分 互助 5B02&#10;星期三 15:10-17:00 實習 互助 5B03&#10;星期四 13:10-15:00 計算機概論 互助 5B02"></textarea>
+      <div style="margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px;">
         <button class="btn-secondary btn-small" onclick="saveFixedTimetable()">💾 永久儲存固定課表</button>
       </div>
     </div>
 
     <!-- 3. 多元資料輸入區 -->
     <div class="card no-print">
-      <div class="card-title">📝 新增臨時行程 / 藥單 / 詢問接駁車</div>
-      <textarea id="userInput" rows="3" placeholder="試著輸入：下禮拜微積分不上課、幫我列出下週要搭接駁車的課與推薦班次、或是上傳藥單圖片..."></textarea>
+      <div class="card-title">📝 新增臨時行程 / 課程異動 / 藥單</div>
+      <textarea id="userInput" rows="3" placeholder="試著輸入：這週三微積分不上課、週五下午兩點在英才回診、或是上傳藥單圖片..."></textarea>
       <div class="input-actions">
         <button id="submitBtn" onclick="processWithAI()">✨ 送出給 AI 整理</button>
         <button id="voiceBtn" class="btn-secondary" onclick="toggleVoiceInput()">🎤 語音輸入</button>
@@ -342,18 +489,21 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-title">
-            <span>📅 近期行程與健康提醒（依時間排序）</span>
-            <button class="btn-danger no-print" onclick="clearSchedules()">清空臨時行程</button>
+            <span>📅 本週待上跨校區課程與臨時行程</span>
+            <div class="no-print" style="display: flex; gap: 6px;">
+              <button class="btn-secondary btn-small" onclick="syncWeeklyShuttleClasses(true)">🔄 同步本週接駁課</button>
+              <button class="btn-danger" onclick="clearSchedules()">清空</button>
+            </div>
           </div>
           <div id="scheduleList">
-            <div class="empty-hint">目前還沒有臨時行程，上方固定課表已由 AI 自動記憶！</div>
+            <div class="empty-hint">目前沒有待上的跨校區課程或臨時行程。</div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-title">🚌 中國醫接駁車推薦（水湳 ↔ 英才）</div>
           <div class="shuttle-box" id="shuttleRecommendation">
-            系統已內建「2025.09 修正版」平日與假日完整時刻表，並會自動比對你的「固定課表」與「臨時行程」推薦最佳班次！
+            系統已內建「2025.09 修正版」平日與假日完整時刻表，會自動比對左側「本週未取消的英才校區課程與臨時行程」推薦最佳班次！
           </div>
 
           <details class="no-print">
@@ -367,20 +517,52 @@
         </div>
       </div>
 
-      <!-- 5. 每日塔羅牌運勢抽卡 -->
+      <!-- 5. 雙校區即時天氣與穿衣提醒（位於塔羅牌上方） -->
       <div class="card">
-        <div class="card-title">🔮 每日塔羅牌運勢抽卡</div>
+        <div class="card-title">
+          <span>🌤️ 台中校區即時天氣與穿衣提醒</span>
+          <button class="btn-secondary btn-small no-print" onclick="refreshWeatherAndOutfit(true)">🔄 重新整理天氣</button>
+        </div>
+        <div class="weather-grid" id="weatherGrid">
+          <div class="weather-campus-box" id="shuinanWeatherBox">
+            <div class="weather-header">
+              <strong>📍 水湳校區（日常起居／主校區）</strong>
+              <span id="shuinanBadge" class="schedule-tag">載入中...</span>
+            </div>
+            <div id="shuinanWeatherBody" style="font-size: 0.9rem; color: #475569;">正在取得水湳即時氣象...</div>
+          </div>
+          <div class="weather-campus-box" id="yingcaiWeatherBox">
+            <div class="weather-header">
+              <strong>📍 英才校區（互助大樓／附醫周邊）</strong>
+              <span id="yingcaiBadge" class="schedule-tag">偵測行程中...</span>
+            </div>
+            <div id="yingcaiWeatherBody" style="font-size: 0.9rem; color: #475569;">系統將根據本週是否前往英才校區顯示天氣...</div>
+          </div>
+        </div>
+        <div class="weather-advice-box" id="weatherAdviceBox">
+          💡 正在整合天氣與你的跨校區行程生成穿衣建議...
+        </div>
+      </div>
+
+      <!-- 6. 每日塔羅牌運勢抽卡（三選一 3D 翻牌） -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔮 每日塔羅牌運勢抽卡（三選一）</span>
+          <button id="resetTarotBtn" class="btn-secondary btn-small no-print" onclick="resetTarotDeck()">🔄 重新洗牌</button>
+        </div>
         <div class="tarot-area">
-          <p class="no-print" style="color: var(--text-muted); margin-bottom: 12px; font-size: 0.95rem;">
-            靜下心來想著今天的計畫，點擊按鈕抽取一張專屬運勢指引牌
+          <p id="tarotHintText" class="no-print" style="color: var(--text-muted); margin-bottom: 8px; font-size: 0.95rem;">
+            靜下心來想著今天的計畫，從下方三張牌中直覺點選一張翻開
           </p>
-          <button id="tarotBtn" class="btn-tarot no-print" onclick="drawTarotCard()">✨ 抽取今日運勢牌卡</button>
+          <div class="tarot-cards-row no-print" id="tarotCardsRow">
+            <!-- 由 JS 動態生成三張可翻轉牌卡 -->
+          </div>
           <div class="tarot-result" id="tarotResult"></div>
         </div>
       </div>
     </div>
 
-    <!-- 6. 匯出功能 -->
+    <!-- 7. 匯出功能 -->
     <div class="footer-actions no-print">
       <button class="btn-secondary" onclick="exportToPDF()">📥 一鍵匯出今日智慧行程表 (PDF)</button>
     </div>
@@ -406,35 +588,82 @@
 2. 水湳 發車往 英才（假日）：
    07:30(中停)、08:00(中停)、08:30、09:00、09:30、10:00、10:30、11:00、11:30(中停)、12:10(中停)、13:00(中停)、13:30、14:00、14:30、15:00、15:30、16:00、16:30、17:10(中停)、17:40(中停)、18:15、18:40、19:40、20:40、21:40`;
 
+    const WEEKDAY_SHUTTLE_TO_YINGCAI = ["07:30(2台/中停)", "08:00(中停)", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30(中停)", "12:10(2台/中停)", "12:40(2台)", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:15(2台)", "17:40(中停)", "18:15", "18:40", "19:10", "19:40", "20:10", "20:40", "21:10", "21:40", "22:10"];
+    const WEEKDAY_SHUTTLE_TO_SHUINAN = ["07:30(2台/中停)", "08:00(中停)", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30(中停)", "12:10(2台/中停)", "12:40(2台)", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:15(2台)", "17:40(中停)", "18:15", "18:40", "19:10", "19:40", "20:10", "20:40", "21:10", "21:40", "22:10"];
+    const WEEKEND_SHUTTLE_TO_YINGCAI = ["07:30(中停)", "08:00(中停)", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30(中停)", "12:10(中停)", "13:00(中停)", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:10(中停)", "17:40(中停)", "18:15", "18:40", "19:40", "20:40", "21:40"];
+    const WEEKEND_SHUTTLE_TO_SHUINAN = ["07:30(中停)", "08:00(中停)", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30(中停)", "12:10(中停)", "13:00(中停)", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:10(中停)", "17:40(中停)", "18:15", "19:10", "20:10", "21:10", "22:10"];
+
     const TAROT_DECK = [
-      { name: "0 愚者 (The Fool)", upright: "全新的開始、自由探索、無所畏懼地踏出第一步", reversed: "思慮欠周、過度衝動或猶豫不決，需先穩住腳步" },
-      { name: "I 魔術師 (The Magician)", upright: "創造力十足、資源齊備、溝通與執行力絕佳", reversed: "想法分散、缺乏專注力，小心紙上談兵" },
-      { name: "II 女祭司 (The High Priestess)", upright: "直覺敏銳、冷靜洞察、適合靜心閱讀與思考", reversed: "內心焦慮多疑、容易忽略內在真實感受" },
-      { name: "III 皇后 (The Empress)", upright: "豐盛順遂、充滿創意與溫暖照顧自己的能量", reversed: "過度操勞或怠惰，記得給自己適度放鬆空間" },
-      { name: "IV 皇帝 (The Emperor)", upright: "自律、有條理、掌控全局與高效完成任務", reversed: "過度固執或給自己太大壓力，試著彈性調整" },
-      { name: "V 教皇 (The Hierophant)", upright: "依循正軌學習、獲得師長或前輩的有力指導", reversed: "想打破常規、不願受限，適合尋找新的學習方法" },
-      { name: "VI 戀人 (The Lovers)", upright: "和諧合作、做出順應內心的好選擇、人際愉快", reversed: "面臨選擇障礙或溝通小摩擦，需釐清優先順序" },
-      { name: "VII 戰車 (The Chariot)", upright: "意志堅定、克服困難、朝目標全速前進", reversed: "方向感混亂或急躁耗能，先確認目標再加速" },
-      { name: "VIII 力量 (Strength)", upright: "溫柔而堅定、以耐心與自信化解眼前的挑戰", reversed: "自我懷疑或感到疲憊，別忘了肯定自己的努力" },
-      { name: "IX 隱者 (The Hermit)", upright: "沉澱反思、專注自我提升、在安靜中找到答案", reversed: "過度封閉或鑽牛角尖，適時向朋友或師長求助" },
-      { name: "X 命運之輪 (Wheel of Fortune)", upright: "幸運轉折、順勢而為、好機會正在向你靠近", reversed: "計畫暫時遇到小延遲，保持平常心靜待時機" },
-      { name: "XI 正義 (Justice)", upright: "理性客觀、付出與收穫成正比、做出明智決斷", reversed: "心情略失平衡或逃避細節，需重新審視現況" },
-      { name: "XII 倒吊人 (The Hanged Man)", upright: "換個角度看問題、以退為進、在等待中累積智慧", reversed: "無謂的內耗或掙扎，放下執著反而海闊天空" },
-      { name: "XIII 死神 (Death)", upright: "結束舊習慣、汰舊換新、迎來全新階段的蛻變", reversed: "抗拒改變、捨不得放下舊包袱而停滯不前" },
-      { name: "XIV 節制 (Temperance)", upright: "身心平衡、時間分配得宜、各項事務順利融合", reversed: "作息或情緒略顯失衡，記得按時吃藥與早點休息" },
-      { name: "XV 惡魔 (The Devil)", upright: "覺察內心的執念或熬夜滑手機等習慣，重新拿回主導權", reversed: "成功擺脫束縛與焦慮，重獲輕鬆自由的感覺" },
-      { name: "XVI 高塔 (The Tower)", upright: "打破舊有框架、突如其來的頓悟與大破大立", reversed: "有驚無險、及時調整策略化解了潛在的危機" },
-      { name: "XVII 星星 (The Star)", upright: "充滿希望與靈感、療癒平靜、未來方向清晰明亮", reversed: "暫時感到迷惘或信心不足，抬頭看看已經走過的路" },
-      { name: "XVIII 月亮 (The Moon)", upright: "想像力豐富、留意直覺夢境、在模糊中保持覺察", reversed: "迷霧逐漸散去、看清事情真相、不再自己嚇自己" },
-      { name: "XIX 太陽 (The Sun)", upright: "充滿活力、成功喜悅、一切順利且充滿正能量", reversed: "能量稍弱或有些小延遲，多曬曬太陽補充元氣" },
-      { name: "XX 審判 (Judgement)", upright: "覺醒與突破、過去的努力迎來正向的成果檢驗", reversed: "對自己過度嚴苛、猶豫不決，放寬心迎接新局" },
-      { name: "XXI 世界 (The World)", upright: "圓滿達成、階段性任務順利收尾、成就感滿滿", reversed: "距離完成只差最後一哩路，堅持細節就能收官" }
+      { name: "0 愚者 (The Fool)", symbol: "🎒", upright: "全新的開始、自由探索、無所畏懼地踏出第一步", reversed: "思慮欠周、過度衝動或猶豫不決，需先穩住腳步" },
+      { name: "I 魔術師 (The Magician)", symbol: "🪄", upright: "創造力十足、資源齊備、溝通與執行力絕佳", reversed: "想法分散、缺乏專注力，小心紙上談兵" },
+      { name: "II 女祭司 (The High Priestess)", symbol: "🌙", upright: "直覺敏銳、冷靜洞察、適合靜心閱讀與思考", reversed: "內心焦慮多疑、容易忽略內在真實感受" },
+      { name: "III 皇后 (The Empress)", symbol: "👑", upright: "豐盛順遂、充滿創意與溫暖照顧自己的能量", reversed: "過度操勞或怠惰，記得給自己適度放鬆空間" },
+      { name: "IV 皇帝 (The Emperor)", symbol: "🏛️", upright: "自律、有條理、掌控全局與高效完成任務", reversed: "過度固執或給自己太大壓力，試著彈性調整" },
+      { name: "V 教皇 (The Hierophant)", symbol: "📜", upright: "依循正軌學習、獲得師長或前輩的有力指導", reversed: "想打破常規、不願受限，適合尋找新的學習方法" },
+      { name: "VI 戀人 (The Lovers)", symbol: "💞", upright: "和諧合作、做出順應內心的好選擇、人際愉快", reversed: "面臨選擇障礙或溝通小摩擦，需釐清優先順序" },
+      { name: "VII 戰車 (The Chariot)", symbol: "🐎", upright: "意志堅定、克服困難、朝目標全速前進", reversed: "方向感混亂或急躁耗能，先確認目標再加速" },
+      { name: "VIII 力量 (Strength)", symbol: "🦁", upright: "溫柔而堅定、以耐心與自信化解眼前的挑戰", reversed: "自我懷疑或感到疲憊，別忘了肯定自己的努力" },
+      { name: "IX 隱者 (The Hermit)", symbol: "🕯️", upright: "沉澱反思、專注自我提升、在安靜中找到答案", reversed: "過度封閉或鑽牛角尖，適時向朋友或師長求助" },
+      { name: "X 命運之輪 (Wheel of Fortune)", symbol: "🎡", upright: "幸運轉折、順勢而為、好機會正在向你靠近", reversed: "計畫暫時遇到小延遲，保持平常心靜待時機" },
+      { name: "XI 正義 (Justice)", symbol: "⚖️", upright: "理性客觀、付出與收穫成正比、做出明智決斷", reversed: "心情略失平衡或逃避細節，需重新審視現況" },
+      { name: "XII 倒吊人 (The Hanged Man)", symbol: "⏳", upright: "換個角度看問題、以退為進、在等待中累積智慧", reversed: "無謂的內耗或掙扎，放下執著反而海闊天空" },
+      { name: "XIII 死神 (Death)", symbol: "🦋", upright: "結束舊習慣、汰舊換新、迎來全新階段的蛻變", reversed: "抗拒改變、捨不得放下舊包袱而停滯不前" },
+      { name: "XIV 節制 (Temperance)", symbol: "🏺", upright: "身心平衡、時間分配得宜、各項事務順利融合", reversed: "作息或情緒略顯失衡，記得按時吃藥與早點休息" },
+      { name: "XV 惡魔 (The Devil)", symbol: "⛓️", upright: "覺察內心的執念或熬夜滑手機等習慣，重新拿回主導權", reversed: "成功擺脫束縛與焦慮，重獲輕鬆自由的感覺" },
+      { name: "XVI 高塔 (The Tower)", symbol: "⚡", upright: "打破舊有框架、突如其來的頓悟與大破大立", reversed: "有驚無險、及時調整策略化解了潛在的危機" },
+      { name: "XVII 星星 (The Star)", symbol: "⭐", upright: "充滿希望與靈感、療癒平靜、未來方向清晰明亮", reversed: "暫時感到迷惘或信心不足，抬頭看看已經走過的路" },
+      { name: "XVIII 月亮 (The Moon)", symbol: "🌕", upright: "想像力豐富、留意直覺夢境、在模糊中保持覺察", reversed: "迷霧逐漸散去、看清事情真相、不再自己嚇自己" },
+      { name: "XIX 太陽 (The Sun)", symbol: "☀️", upright: "充滿活力、成功喜悅、一切順利且充滿正能量", reversed: "能量稍弱或有些小延遲，多曬曬太陽補充元氣" },
+      { name: "XX 審判 (Judgement)", symbol: "📯", upright: "覺醒與突破、過去的努力迎來正向的成果檢驗", reversed: "對自己過度嚴苛、猶豫不決，放寬心迎接新局" },
+      { name: "XXI 世界 (The World)", symbol: "🌍", upright: "圓滿達成、階段性任務順利收尾、成就感滿滿", reversed: "距離完成只差最後一哩路，堅持細節就能收官" }
     ];
 
     let schedules = [];
     let selectedImageFile = null;
     let recognition = null;
     let isRecording = false;
+    let tarotThreeChoices = [];
+    let hasDrawnTarot = false;
+    let cachedWeatherData = null;
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function recommendShuttlePair(dateStr, startHHMM, endHHMM) {
+      const d = new Date(dateStr + "T00:00:00");
+      const day = d.getDay();
+      const isWeekend = (day === 0 || day === 6);
+      const goList = isWeekend ? WEEKEND_SHUTTLE_TO_YINGCAI : WEEKDAY_SHUTTLE_TO_YINGCAI;
+      const backList = isWeekend ? WEEKEND_SHUTTLE_TO_SHUINAN : WEEKDAY_SHUTTLE_TO_SHUINAN;
+
+      const startMin = timeToMinutes(startHHMM);
+      const endMin = timeToMinutes(endHHMM);
+
+      // 去程需比上課時間早至少 30 分鐘發車，取最接近的那班
+      let bestGo = goList[0];
+      for (const slot of goList) {
+        const t = timeToMinutes(slot.slice(0, 5));
+        if (t <= startMin - 30) {
+          bestGo = slot;
+        } else {
+          break;
+        }
+      }
+
+      // 回程需在下課時間之後發車，取第一班趕得上的
+      let bestBack = backList[backList.length - 1];
+      for (const slot of backList) {
+        const t = timeToMinutes(slot.slice(0, 5));
+        if (t >= endMin + 5) {
+          bestBack = slot;
+          break;
+        }
+      }
+
+      return { go: bestGo, back: bestBack, isWeekend };
+    }
 
     function parseScheduleTimestamp(timeStr) {
       if (!timeStr) return Number.MAX_SAFE_INTEGER;
@@ -487,7 +716,401 @@
         const dayHint = i === 0 ? "（今天）" : i === 1 ? "（明天）" : i === 2 ? "（後天）" : "";
         lines.push(`${weekTag} ${yyyy}-${mm}-${dd} ${wd}${dayHint}`);
       }
-      return lines.join("\n");
+      return lines.join("
+");
+    }
+
+    // 解析固定課表，只抓出「今天起到本週日」尚未結束、且需要搭接駁車（互助／英才）的課程
+    function syncWeeklyShuttleClasses(showToast = false) {
+      const raw = document.getElementById("fixedTimetable").value.trim();
+      if (!raw) {
+        if (showToast) alert("請先在上方輸入並儲存你的固定課表喔！");
+        return;
+      }
+
+      const dayMap = {
+        "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "日": 0, "天": 0
+      };
+      const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayDow = now.getDay(); // 0=日, 1=一 ... 6=六
+      const daysToSunday = todayDow === 0 ? 0 : (7 - todayDow);
+
+      // 建立「今天到本週日」每個星期幾對應的真實日期
+      const thisWeekDates = {};
+      for (let i = 0; i <= daysToSunday; i++) {
+        const d = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() + i);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        thisWeekDates[d.getDay()] = {
+          dateStr: `${yyyy}-${mm}-${dd}`,
+          weekdayStr: weekdays[d.getDay()],
+          dateObj: d
+        };
+      }
+
+      const lines = raw.split(/
++/).map(l => l.trim()).filter(Boolean);
+      const parsedCourses = [];
+
+      for (const line of lines) {
+        // 匹配「星期X / 週X / 禮拜X」+「HH:MM-HH:MM」
+        const m = line.match(/(?:星期|週|禮拜)([一二三四五六日天])\s*(\d{1,2}:\d{2})\s*[-~～至]\s*(\d{1,2}:\d{2})\s*(.+)/);
+        if (!m) continue;
+
+        const targetDow = dayMap[m[1]];
+        const startHHMM = m[2].padStart(5, "0");
+        const endHHMM = m[3].padStart(5, "0");
+        const restText = m[4].trim();
+
+        // 只保留需要搭接駁車（互助大樓或明確標註英才）的課程
+        const needsShuttle = restText.includes("互助") || restText.includes("英才");
+        if (!needsShuttle) continue;
+
+        // 檢查該星期幾是否落在「今天到本週日」之內
+        const dateInfo = thisWeekDates[targetDow];
+        if (!dateInfo) continue;
+
+        // 若是今天，檢查課程是否已經下課結束
+        const [endH, endM] = endHHMM.split(":").map(Number);
+        const classEndDateTime = new Date(dateInfo.dateObj.getFullYear(), dateInfo.dateObj.getMonth(), dateInfo.dateObj.getDate(), endH, endM);
+        if (classEndDateTime <= now) continue;
+
+        parsedCourses.push({
+          dateStr: dateInfo.dateStr,
+          weekdayStr: dateInfo.weekdayStr,
+          startHHMM,
+          endHHMM,
+          restText
+        });
+      }
+
+      // 移除舊的自動生成固定課程卡片（保留手動／AI 產生的異動或回診卡片）
+      schedules = schedules.filter(item => !item.isAutoWeekly);
+
+      // 依日期分組，合併計算同一天第一堂課前去程與最後一堂課後回程
+      const byDate = {};
+      for (const c of parsedCourses) {
+        if (!byDate[c.dateStr]) byDate[c.dateStr] = [];
+        byDate[c.dateStr].push(c);
+      }
+
+      for (const dateStr of Object.keys(byDate)) {
+        const dayCourses = byDate[dateStr].sort((a, b) => timeToMinutes(a.startHHMM) - timeToMinutes(b.startHHMM));
+        const firstStart = dayCourses[0].startHHMM;
+        const lastEnd = dayCourses[dayCourses.length - 1].endHHMM;
+        const pair = recommendShuttlePair(dateStr, firstStart, lastEnd);
+
+        for (const c of dayCourses) {
+          // 檢查是否已經有同一天、同一門課的 AI 取消／異動紀錄
+          const alreadyCancelled = schedules.some(s =>
+            s.time.startsWith(dateStr) &&
+            (s.title.includes("取消") || s.title.includes("停課")) &&
+            c.restText.split(/\s+/)[0] &&
+            s.title.includes(c.restText.split(/\s+/)[0])
+          );
+          if (alreadyCancelled) continue;
+
+          schedules.push({
+            category: "跨校區課程（固定）",
+            time: `${c.dateStr} (${c.weekdayStr}) ${c.startHHMM}-${c.endHHMM}`,
+            title: `${c.restText}（英才校區）`,
+            reminder: `當日英才首堂 ${firstStart}、末堂 ${lastEnd} 下課｜去程建議搭 ${pair.go} 水湳→英才，回程搭 ${pair.back} 英才→水湳`,
+            isAutoWeekly: true
+          });
+        }
+      }
+
+      sortSchedulesChronologically();
+      localStorage.setItem("cmu_schedules", JSON.stringify(schedules));
+      renderSchedules();
+      recomputeSummaryShuttleAdvice();
+      updateWeatherDisplayAndAdvice(false);
+
+      if (showToast) {
+        alert("✅ 已同步今天至本週日需搭接駁車的未上課程！");
+      }
+    }
+
+    // 根據目前未取消的英才校區行程，自動更新右側接駁車推薦總覽
+    function recomputeSummaryShuttleAdvice() {
+      const yingcaiActive = schedules.filter(item => {
+        const isCancelled = item.title.includes("取消") || item.title.includes("停課") || item.category.includes("取消");
+        const isYingcai = item.title.includes("英才") || item.title.includes("互助");
+        return !isCancelled && isYingcai;
+      });
+
+      const box = document.getElementById("shuttleRecommendation");
+      if (yingcaiActive.length === 0) {
+        const msg = "🚌 目前列表顯示本週剩餘時間無需前往英才校區（互助大樓），無需搭乘跨校區接駁車！";
+        box.textContent = msg;
+        localStorage.setItem("cmu_shuttle_rec", msg);
+        return;
+      }
+
+      const byDate = {};
+      for (const item of yingcaiActive) {
+        const dm = item.time.match(/(\d{4}-\d{2}-\d{2})\s*\(([^)]+)\)\s*(\d{2}:\d{2})(?:-(\d{2}:\d{2}))?/);
+        if (!dm) continue;
+        const dateStr = dm[1];
+        const wd = dm[2];
+        const sTime = dm[3];
+        const eTime = dm[4] || dm[3];
+        if (!byDate[dateStr]) byDate[dateStr] = { wd, starts: [], ends: [], titles: [] };
+        byDate[dateStr].starts.push(sTime);
+        byDate[dateStr].ends.push(eTime);
+        byDate[dateStr].titles.push(item.title.replace(/（英才校區）/g, "").trim());
+      }
+
+      const lines = ["🚌 本週剩餘時間需前往「英才校區」之接駁車班次建議："];
+      for (const dateStr of Object.keys(byDate).sort()) {
+        const info = byDate[dateStr];
+        const firstStart = info.starts.sort()[0];
+        const lastEnd = info.ends.sort().reverse()[0];
+        const pair = recommendShuttlePair(dateStr, firstStart, lastEnd);
+        lines.push(`• ${dateStr} (${info.wd})【${info.titles.join("、")}】：
+  去程搭 ${pair.go} 水湳→英才 ｜ 回程搭 ${pair.back} 英才→水湳`);
+      }
+
+      const finalText = lines.join("
+");
+      box.textContent = finalText;
+      localStorage.setItem("cmu_shuttle_rec", finalText);
+    }
+
+    function hasActiveYingcaiTripThisWeek() {
+      return schedules.some(item => {
+        const isCancelled = item.title.includes("取消") || item.title.includes("停課") || item.category.includes("取消");
+        const isYingcai = item.title.includes("英才") || item.title.includes("互助");
+        return !isCancelled && isYingcai;
+      });
+    }
+
+    function weatherCodeToText(code) {
+      if (code === 0) return "☀️ 晴朗";
+      if (code <= 3) return "⛅ 多雲時晴";
+      if (code <= 48) return "🌫️ 起霧";
+      if (code <= 67) return "🌧️ 有雨";
+      if (code <= 82) return "🌦️ 陣雨";
+      return "⛈️ 雷陣雨";
+    }
+
+    async function refreshWeatherAndOutfit(forceAI = false) {
+      try {
+        // 水湳校區座標 (24.1835, 120.6635) 與 英才校區座標 (24.1568, 120.6805)
+        const [shuinanRes, yingcaiRes] = await Promise.all([
+          fetch("https://api.open-meteo.com/v1/forecast?latitude=24.1835&longitude=120.6635&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=3"),
+          fetch("https://api.open-meteo.com/v1/forecast?latitude=24.1568&longitude=120.6805&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=3")
+        ]);
+
+        const shuinanData = await shuinanRes.json();
+        const yingcaiData = await yingcaiRes.json();
+        cachedWeatherData = { shuinan: shuinanData, yingcai: yingcaiData };
+        await updateWeatherDisplayAndAdvice(forceAI);
+      } catch (e) {
+        document.getElementById("shuinanWeatherBody").textContent = "暫時無法取得氣象資料，請確認網路連線。";
+      }
+    }
+
+    async function updateWeatherDisplayAndAdvice(useAI = false) {
+      if (!cachedWeatherData) return;
+      const sCur = cachedWeatherData.shuinan.current;
+      const sDaily = cachedWeatherData.shuinan.daily;
+      const yCur = cachedWeatherData.yingcai.current;
+      const yDaily = cachedWeatherData.yingcai.daily;
+
+      document.getElementById("shuinanBadge").textContent = weatherCodeToText(sCur.weather_code);
+      document.getElementById("shuinanWeatherBody").innerHTML = `
+        <div class="weather-temp">${sCur.temperature_2m}°C <span style="font-size:0.85rem;font-weight:400;color:#64748b;">(體感 ${sCur.apparent_temperature}°C)</span></div>
+        <div>今日區間：${sDaily.temperature_2m_min[0]}°C ~ ${sDaily.temperature_2m_max[0]}°C ｜ 降雨機率 ${sDaily.precipitation_probability_max[0]}% ｜ 風速 ${sCur.wind_speed_10m} km/h</div>
+      `;
+
+      const needYingcai = hasActiveYingcaiTripThisWeek();
+      const yingcaiBox = document.getElementById("yingcaiWeatherBox");
+
+      if (needYingcai) {
+        yingcaiBox.classList.add("active-yingcai");
+        document.getElementById("yingcaiBadge").textContent = "🚌 本週有英才行程｜" + weatherCodeToText(yCur.weather_code);
+        document.getElementById("yingcaiWeatherBody").innerHTML = `
+          <div class="weather-temp">${yCur.temperature_2m}°C <span style="font-size:0.85rem;font-weight:400;color:#64748b;">(體感 ${yCur.apparent_temperature}°C)</span></div>
+          <div>今日區間：${yDaily.temperature_2m_min[0]}°C ~ ${yDaily.temperature_2m_max[0]}°C ｜ 降雨機率 ${yDaily.precipitation_probability_max[0]}%</div>
+        `;
+      } else {
+        yingcaiBox.classList.remove("active-yingcai");
+        document.getElementById("yingcaiBadge").textContent = "本週無英才行程";
+        document.getElementById("yingcaiWeatherBody").innerHTML = `
+          <div style="padding: 8px 0; color: #64748b;">偵測到你本週剩餘時間無需前往英才校區（互助大樓），僅需留意水湳校區天氣即可。</div>
+        `;
+      }
+
+      // 基礎規則穿搭建議（免金鑰也能立即顯示）
+      const temp = sCur.temperature_2m;
+      const rain = Math.max(sDaily.precipitation_probability_max[0], needYingcai ? yDaily.precipitation_probability_max[0] : 0);
+      let baseOutfit = temp < 18
+        ? "氣溫偏涼，水湳校區空曠風勢較明顯，建議穿著防風外套搭配長袖內搭。"
+        : temp <= 24
+          ? "氣溫舒適微涼，建議採用洋蔥式穿法（薄長袖或大學T搭配輕便外套），進出冷氣教室與搭接駁車最剛好。"
+          : "白天氣溫偏暖，建議穿著透氣短袖並隨身攜帶一件薄襯衫或防曬薄外套以備教室冷氣。";
+      if (rain >= 40) baseOutfit += ` 降雨機率達 ${rain}%，出門別忘了攜帶折疊傘！`;
+      if (needYingcai) baseOutfit += "（已偵測本週有前往英才校區行程，跨校區移動請留意早晚溫差。）";
+
+      const adviceBox = document.getElementById("weatherAdviceBox");
+      adviceBox.textContent = "👕 穿搭與出門建議：" + baseOutfit;
+
+      const apiKey = localStorage.getItem("groq_api_key");
+      if (useAI && apiKey) {
+        try {
+          const textModel = await getAvailableTextModel(apiKey);
+          const tripSummary = needYingcai
+            ? schedules.filter(s => !s.title.includes("取消") && !s.title.includes("停課") && (s.title.includes("英才") || s.title.includes("互助"))).map(s => `${s.time} ${s.title}`).join("；")
+            : "本週剩餘時間皆在水湳校區活動，無須前往英才校區";
+
+          const prompt = `請根據台中水湳校區目前 ${sCur.temperature_2m}°C（體感 ${sCur.apparent_temperature}°C、風速 ${sCur.wind_speed_10m} km/h、降雨機率 ${sDaily.precipitation_probability_max[0]}%）${needYingcai ? `以及英才校區 ${yCur.temperature_2m}°C（降雨機率 ${yDaily.precipitation_probability_max[0]}%）` : ""}，結合學生的跨校區行程狀態：「${tripSummary}」，寫一段約 60-80 字自然貼心的穿衣與帶傘提醒（水湳較空曠風大）。不要條列式。`;
+
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${apiKey}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: textModel,
+              messages: [{ role: "user", content: prompt }],
+              temperature: 0.6
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.choices?.[0]?.message?.content) {
+            adviceBox.textContent = "👕 AI 雙校區穿搭提醒：" + data.choices[0].message.content.trim();
+          }
+        } catch (e) {}
+      }
+    }
+
+    // 三選一 3D 塔羅翻牌初始化
+    function initThreeTarotCards() {
+      hasDrawnTarot = false;
+      const shuffled = [...TAROT_DECK].sort(() => Math.random() - 0.5);
+      tarotThreeChoices = shuffled.slice(0, 3).map(card => ({
+        ...card,
+        isUpright: Math.random() >= 0.5
+      }));
+
+      const row = document.getElementById("tarotCardsRow");
+      row.innerHTML = tarotThreeChoices.map((card, idx) => {
+        const orientation = card.isUpright ? "正位" : "逆位";
+        return `
+          <div class="tarot-slot" id="tarotSlot${idx}" onclick="flipTarotSlot(${idx})">
+            <div class="tarot-inner">
+              <div class="tarot-face tarot-back">
+                <div class="tarot-back-pattern">
+                  <span style="font-size: 1.8rem;">✨</span>
+                  <span style="font-size: 0.85rem; letter-spacing: 1px;">第 ${idx + 1} 張牌</span>
+                  <span style="font-size: 0.75rem; opacity: 0.85;">點擊翻開</span>
+                </div>
+              </div>
+              <div class="tarot-face tarot-front">
+                <div class="tarot-symbol ${card.isUpright ? "" : "reversed-symbol"}">${card.symbol}</div>
+                <div style="font-weight: 700; font-size: 0.88rem; text-align: center; color: #1e1b4b;">${card.name}</div>
+                <div style="font-size: 0.78rem; color: #4f46e5; margin-top: 4px; font-weight: 600;">（${orientation}）</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetTarotDeck() {
+      localStorage.removeItem("cmu_tarot_html");
+      document.getElementById("tarotResult").style.display = "none";
+      document.getElementById("tarotHintText").textContent = "已重新洗牌！請從下方三張牌中直覺點選一張翻開";
+      initThreeTarotCards();
+    }
+
+    async function flipTarotSlot(chosenIndex) {
+      if (hasDrawnTarot) return;
+      hasDrawnTarot = true;
+
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById(`tarotSlot${i}`);
+        slot.classList.add("locked");
+        if (i === chosenIndex) {
+          slot.classList.add("flipped");
+        } else {
+          slot.classList.add("dimmed");
+        }
+      }
+
+      const chosen = tarotThreeChoices[chosenIndex];
+      const orientation = chosen.isUpright ? "正位" : "逆位";
+      const baseMeaning = chosen.isUpright ? chosen.upright : chosen.reversed;
+
+      document.getElementById("tarotHintText").textContent = `你翻開了第 ${chosenIndex + 1} 張牌：${chosen.name}（${orientation}）`;
+
+      const tarotEl = document.getElementById("tarotResult");
+      tarotEl.style.display = "block";
+      tarotEl.innerHTML = `
+        <span class="tarot-card-badge">${chosen.symbol} ${chosen.name}（${orientation}）</span>
+        <div style="font-weight: 600; color: #1e293b; margin-bottom: 6px;">核心牌義：${baseMeaning}</div>
+        <div style="color: #64748b; font-size: 0.92rem;">⏳ 正在結合你本週的課表與天氣狀態，為你生成專屬運勢小語...</div>
+      `;
+
+      const apiKey = localStorage.getItem("groq_api_key");
+      if (!apiKey) {
+        const fallbackHTML = `
+          <span class="tarot-card-badge">${chosen.symbol} ${chosen.name}（${orientation}）</span>
+          <div style="font-weight: 600; color: #1e293b; margin-bottom: 6px;">核心牌義：${baseMeaning}</div>
+          <div style="color: #475569; font-size: 0.95rem;">提示：在上方填入 Groq API Key 後，AI 還能結合你今天的課表與行程給予客製化運勢解析喔！</div>
+        `;
+        tarotEl.innerHTML = fallbackHTML;
+        localStorage.setItem("cmu_tarot_html", fallbackHTML);
+        return;
+      }
+
+      const fixedTimetable = document.getElementById("fixedTimetable").value.trim();
+      const scheduleSummary = schedules.length > 0
+        ? schedules.map(s => `${s.time} ${s.title}`).join("；")
+        : (fixedTimetable ? `參考固定課表：${fixedTimetable}` : "目前處於自由彈性的一天");
+
+      const tarotPrompt = `你是一位溫暖、懂心理學且說話自然貼心的塔羅占卜師。
+使用者今天從三張牌中翻開了：「${chosen.name}（${orientation}）」，核心牌義是「${baseMeaning}」。
+使用者目前的課表與行程為：「${scheduleSummary}」。
+請寫一段約 100-130 字的今日運勢與溫暖小語，將牌義自然融入他今天的行程與生活節奏中（如果有健康用藥或跨校區上課，也可以順便溫柔提醒照顧身體與時間）。不要使用條列式，用自然流暢的段落文字呈現即可。`;
+
+      try {
+        const textModel = await getAvailableTextModel(apiKey);
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: textModel,
+            messages: [{ role: "user", content: tarotPrompt }],
+            temperature: 0.7
+          })
+        });
+
+        const data = await response.json();
+        const aiAdvice = response.ok ? data.choices[0].message.content : baseMeaning;
+
+        const finalHTML = `
+          <span class="tarot-card-badge">${chosen.symbol} ${chosen.name}（${orientation}）</span>
+          <div style="font-weight: 600; color: #1e293b; margin-bottom: 8px;">核心牌義：${baseMeaning}</div>
+          <div style="color: #334155; font-size: 0.96rem; line-height: 1.7;">${aiAdvice}</div>
+        `;
+        tarotEl.innerHTML = finalHTML;
+        localStorage.setItem("cmu_tarot_html", finalHTML);
+      } catch (err) {
+        tarotEl.innerHTML = `
+          <span class="tarot-card-badge">${chosen.symbol} ${chosen.name}（${orientation}）</span>
+          <div style="font-weight: 600; color: #1e293b;">核心牌義：${baseMeaning}</div>
+        `;
+      }
     }
 
     window.onload = function () {
@@ -501,7 +1124,7 @@
       const savedTimetable = localStorage.getItem("cmu_fixed_timetable");
       if (savedTimetable) {
         document.getElementById("fixedTimetable").value = savedTimetable;
-        document.getElementById("timetableStatus").textContent = "✅ 已自動載入你儲存的固定課表（每次詢問 AI 都會自動參考此課表）";
+        document.getElementById("timetableStatus").textContent = "✅ 已自動載入固定課表，並同步今天至本週日需搭接駁車的未上課程";
         document.getElementById("timetableStatus").style.color = "#059669";
       }
 
@@ -511,22 +1134,25 @@
       const savedSchedules = localStorage.getItem("cmu_schedules");
       if (savedSchedules) {
         schedules = JSON.parse(savedSchedules);
+      }
+
+      // 每次開啟網頁自動同步「今天起到本週日需搭接駁車且未結束的課程」
+      if (savedTimetable) {
+        syncWeeklyShuttleClasses(false);
+      } else {
         sortSchedulesChronologically();
         renderSchedules();
       }
 
-      const savedShuttleRec = localStorage.getItem("cmu_shuttle_rec");
-      if (savedShuttleRec) {
-        document.getElementById("shuttleRecommendation").textContent = savedShuttleRec;
-      }
-
       const savedTarotHTML = localStorage.getItem("cmu_tarot_html");
+      initThreeTarotCards();
       if (savedTarotHTML) {
         const tarotEl = document.getElementById("tarotResult");
         tarotEl.innerHTML = savedTarotHTML;
         tarotEl.style.display = "block";
       }
 
+      refreshWeatherAndOutfit(false);
       initSpeechRecognition();
     };
 
@@ -539,14 +1165,16 @@
       localStorage.setItem("groq_api_key", key);
       document.getElementById("apiStatus").textContent = "✅ API Key 已成功儲存在瀏覽器中！";
       document.getElementById("apiStatus").style.color = "#059669";
+      refreshWeatherAndOutfit(true);
     }
 
     function saveFixedTimetable() {
       const content = document.getElementById("fixedTimetable").value.trim();
       localStorage.setItem("cmu_fixed_timetable", content);
-      document.getElementById("timetableStatus").textContent = "✅ 固定課表已永久儲存！以後不用再重複上傳囉。";
+      document.getElementById("timetableStatus").textContent = "✅ 固定課表已永久儲存！已自動展開今天至本週日需搭接駁車的課程。";
       document.getElementById("timetableStatus").style.color = "#059669";
-      alert("✅ 固定課表已儲存進長期記憶庫！");
+      syncWeeklyShuttleClasses(false);
+      alert("✅ 固定課表已儲存，並自動列出本週剩餘需搭接駁車的課程！");
     }
 
     async function importTimetableFromImage(event) {
@@ -583,7 +1211,7 @@
               messages: [
                 {
                   role: "system",
-                  content: "你是一個課表整理助手。請將雜亂的課表 OCR 辨識文字，整理成乾淨清晰的「星期幾 + 時間 + 課程名稱 + 大樓教室」純文字清單，方便長期保存參考。不要加多餘廢話。"
+                  content: "你是一個課表整理助手。請將雜亂的課表 OCR 辨識文字，整理成乾淨清晰的「星期幾 HH:MM-HH:MM 課程名稱 大樓教室」純文字清單，方便長期保存參考。不要加多餘廢話。"
                 },
                 { role: "user", content: rawOcr }
               ],
@@ -743,7 +1371,10 @@
         if (selectedImageFile) {
           const ocrText = await extractTextFromImage(selectedImageFile, submitBtn);
           if (ocrText) {
-            combinedInput += `\n\n【圖片掃描辨識出的文字內容】：\n${ocrText}`;
+            combinedInput += `
+
+【圖片掃描辨識出的文字內容】：
+${ocrText}`;
           }
         }
 
@@ -761,12 +1392,12 @@ ${calendarRef}
 【週次定義重要規則】：
 - 凡使用者說「下禮拜 / 下週」，一律直接查詢上方標記為【下週（一到日）】的日期！
 - 凡使用者說「這禮拜 / 本週」，一律查詢標記為【本週】的日期！
-- 絕對不要只憑使用者說「某堂課不上課」，就擅自腦補「另一堂課調課」；只紀錄使用者明確提到的異動或查詢需求。
+- 絕對不要只憑使用者說「某堂課不上課」，就擅自腦補「另一堂課調課」；只紀錄使用者明確提到的異動或新增行程。
 
 【校區與大樓位置對照規則】：
 1. 凡是在「互助大樓（互助）」上的課，地點都在「英才校區」。使用者平時在水湳，因此去互助上課需要「從水湳校區搭接駁車前往英才校區」，下課後再「從英才校區搭接駁車返回水湳校區」。
 2. 凡是在「開懷大樓（開懷）」、「卓越大樓（卓越）」、「室外體育場」上的課，地點都在「水湳校區」，不需要搭跨校區接駁車。
-3. 接駁車車程約 25-30 分鐘：推薦去程班次時，發車時間必須比上課時間早至少 30 分鐘（例如 13:10 上課，須推薦 12:10 或 12:40 發車）；推薦回程班次時，發車時間必須在下課時間之後（例如 15:00 下課，須推薦 15:30 發車）。
+3. 接駁車車程約 25-30 分鐘：推薦去程班次時，發車時間必須比上課時間早至少 30 分鐘；推薦回程班次時，發車時間必須在下課時間之後。
 
 【使用者的固定課表與作息（長期記憶）】：
 ${fixedTimetable}
@@ -780,11 +1411,10 @@ ${shuttleInfo}
     {
       "category": "類別（如：課程異動、跨校區上課、考試期限、醫院回診、健康用藥、就寢提醒、社交聚會）",
       "time": "請嚴格查詢上方日曆對照表，務必以「YYYY-MM-DD (星期X) HH:MM-HH:MM」開頭以便系統依時間先後自動排序",
-      "title": "事件內容與正確校區/大樓（例如：計算機概論 上課（英才校區 互助5B02））",
-      "reminder": "重要！凡涉及英才校區（互助大樓）的課程，必須直接查詢上方時刻表資料庫，寫出具體的去程與回程發車時間，絕不可只寫『需搭接駁車』！例如：『去程建議搭 12:40(2台) 水湳→英才，15:00 下課後回程搭 15:30 英才→水湳』"
+      "title": "事件內容與正確校區/大樓（若為停課或取消，請寫『課程名稱 取消上課（英才校區 互助5B02）』；若為正常或新增行程，請寫『事件名稱（英才校區 或 水湳校區）』）",
+      "reminder": "若為取消上課請寫『無需搭接駁車』；若涉及英才校區（互助大樓）正常行程，必須直接查詢上方時刻表資料庫，寫出具體的去程與回程發車時間，例如：『去程建議搭 12:40(2台) 水湳→英才，15:00 下課後回程搭 15:30 英才→水湳』"
     }
-  ],
-  "shuttle_advice": "請逐日列出本次涉及的所有英才校區（互助大樓）行程，並針對每一天明確寫出具體的『去程 HH:MM 水湳→英才』與『回程 HH:MM 英才→水湳』建議班次（例如週三與週四若皆有行程，兩天都要逐條列出具體時間，不可只寫其中一天）"
+  ]
 }`;
 
         const modelName = await getAvailableTextModel(apiKey);
@@ -814,16 +1444,26 @@ ${shuttleInfo}
         const aiResult = JSON.parse(data.choices[0].message.content);
 
         if (aiResult.items && aiResult.items.length > 0) {
-          schedules = [...schedules, ...aiResult.items];
-          sortSchedulesChronologically();
-          localStorage.setItem("cmu_schedules", JSON.stringify(schedules));
-          renderSchedules();
+          for (const newItem of aiResult.items) {
+            // 若為「取消上課 / 停課」，移除同一天同一門課的自動展開正常上課卡片
+            if (newItem.title.includes("取消") || newItem.title.includes("停課")) {
+              const datePrefix = newItem.time.slice(0, 10);
+              const courseKeyword = newItem.title.replace(/取消上課|取消|停課|（.*?）|\(.*?\)/g, "").trim();
+              schedules = schedules.filter(existing => {
+                if (existing.isAutoWeekly && existing.time.startsWith(datePrefix) && courseKeyword && existing.title.includes(courseKeyword)) {
+                  return false;
+                }
+                return true;
+              });
+            }
+            schedules.push(newItem);
+          }
+
+          // 重新同步一次剩餘自動課程並重算同日合併接駁車時間
+          syncWeeklyShuttleClasses(false);
         }
 
-        if (aiResult.shuttle_advice) {
-          document.getElementById("shuttleRecommendation").textContent = "🚌 " + aiResult.shuttle_advice;
-          localStorage.setItem("cmu_shuttle_rec", "🚌 " + aiResult.shuttle_advice);
-        }
+        await updateWeatherDisplayAndAdvice(true);
 
         document.getElementById("userInput").value = "";
         document.getElementById("imageInput").value = "";
@@ -841,111 +1481,42 @@ ${shuttleInfo}
     function renderSchedules() {
       const listEl = document.getElementById("scheduleList");
       if (schedules.length === 0) {
-        listEl.innerHTML = `<div class="empty-hint">目前還沒有臨時行程，上方固定課表已由 AI 自動記憶！</div>`;
+        listEl.innerHTML = `<div class="empty-hint">目前沒有待上的跨校區課程或臨時行程。</div>`;
         return;
       }
 
-      listEl.innerHTML = schedules.map((item, index) => `
-        <div class="schedule-item">
-          <div>
-            <span class="schedule-tag">${item.category || "一般行程"}</span>
-            <div style="font-weight: 600; font-size: 0.98rem;">${item.time}｜${item.title}</div>
-            <div style="font-size: 0.85rem; color: #64748b; margin-top: 2px;">💡 ${item.reminder || ""}</div>
+      listEl.innerHTML = schedules.map((item, index) => {
+        const isCancelled = item.title.includes("取消") || item.title.includes("停課") || item.category.includes("取消");
+        const itemClass = isCancelled ? "schedule-item cancelled-item" : (item.isAutoWeekly ? "schedule-item auto-class" : "schedule-item");
+        const tagClass = isCancelled ? "schedule-tag tag-cancelled" : "schedule-tag";
+        return `
+          <div class="${itemClass}">
+            <div>
+              <span class="${tagClass}">${item.category || "一般行程"}</span>
+              <div style="font-weight: 600; font-size: 0.98rem;">${item.time}｜${item.title}</div>
+              <div style="font-size: 0.85rem; color: #64748b; margin-top: 2px;">💡 ${item.reminder || ""}</div>
+            </div>
+            <button class="btn-danger no-print" onclick="deleteSchedule(${index})">刪除</button>
           </div>
-          <button class="btn-danger no-print" onclick="deleteSchedule(${index})">刪除</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function deleteSchedule(index) {
       schedules.splice(index, 1);
       localStorage.setItem("cmu_schedules", JSON.stringify(schedules));
       renderSchedules();
+      recomputeSummaryShuttleAdvice();
+      updateWeatherDisplayAndAdvice(false);
     }
 
     function clearSchedules() {
-      if (confirm("確定要清空臨時行程嗎？（上方的固定課表會保留喔！）")) {
+      if (confirm("確定要清空臨時行程嗎？（清空後仍可隨時點擊「同步本週接駁課」重新載入本週跨校區固定課程）")) {
         schedules = [];
         localStorage.removeItem("cmu_schedules");
         renderSchedules();
-      }
-    }
-
-    async function drawTarotCard() {
-      const apiKey = localStorage.getItem("groq_api_key");
-      const randomCard = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)];
-      const isUpright = Math.random() >= 0.5;
-      const orientation = isUpright ? "正位" : "逆位";
-      const baseMeaning = isUpright ? randomCard.upright : randomCard.reversed;
-
-      const tarotEl = document.getElementById("tarotResult");
-      const tarotBtn = document.getElementById("tarotBtn");
-
-      tarotEl.style.display = "block";
-      tarotEl.innerHTML = `
-        <span class="tarot-card-badge">✨ ${randomCard.name}（${orientation}）</span>
-        <div style="font-weight: 600; color: #1e293b; margin-bottom: 6px;">核心牌義：${baseMeaning}</div>
-        <div style="color: #64748b; font-size: 0.92rem;">⏳ 正在結合你今天的課表與狀態，為你生成專屬運勢小語...</div>
-      `;
-
-      if (!apiKey) {
-        const fallbackHTML = `
-          <span class="tarot-card-badge">✨ ${randomCard.name}（${orientation}）</span>
-          <div style="font-weight: 600; color: #1e293b; margin-bottom: 6px;">核心牌義：${baseMeaning}</div>
-          <div style="color: #475569; font-size: 0.95rem;">提示：在上方填入 Groq API Key 後，AI 還能結合你今天的課表與行程給予客製化運勢解析喔！</div>
-        `;
-        tarotEl.innerHTML = fallbackHTML;
-        localStorage.setItem("cmu_tarot_html", fallbackHTML);
-        return;
-      }
-
-      tarotBtn.disabled = true;
-      tarotBtn.textContent = "🔮 正在解讀牌面...";
-
-      const fixedTimetable = document.getElementById("fixedTimetable").value.trim();
-      const scheduleSummary = schedules.length > 0
-        ? schedules.map(s => `${s.time} ${s.title}`).join("；")
-        : (fixedTimetable ? `參考固定課表：${fixedTimetable}` : "目前尚未安排特定行程，處於自由彈性的一天");
-
-      const tarotPrompt = `你是一位溫暖、懂心理學且說話自然貼心的塔羅占卜師。
-使用者今天抽到了：「${randomCard.name}（${orientation}）」，核心牌義是「${baseMeaning}」。
-使用者目前的課表與行程為：「${scheduleSummary}」。
-請寫一段約 100-130 字的今日運勢與溫暖小語，將牌義自然融入他今天的行程與生活節奏中（如果有健康用藥或跨校區上課，也可以順便溫柔提醒照顧身體與時間）。不要使用條列式，用自然流暢的段落文字呈現即可。`;
-
-      try {
-        const textModel = await getAvailableTextModel(apiKey);
-        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${apiKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: textModel,
-            messages: [{ role: "user", content: tarotPrompt }],
-            temperature: 0.7
-          })
-        });
-
-        const data = await response.json();
-        const aiAdvice = response.ok ? data.choices[0].message.content : baseMeaning;
-
-        const finalHTML = `
-          <span class="tarot-card-badge">✨ ${randomCard.name}（${orientation}）</span>
-          <div style="font-weight: 600; color: #1e293b; margin-bottom: 8px;">核心牌義：${baseMeaning}</div>
-          <div style="color: #334155; font-size: 0.96rem; line-height: 1.7;">${aiAdvice}</div>
-        `;
-        tarotEl.innerHTML = finalHTML;
-        localStorage.setItem("cmu_tarot_html", finalHTML);
-
-      } catch (err) {
-        tarotEl.innerHTML = `
-          <span class="tarot-card-badge">✨ ${randomCard.name}（${orientation}）</span>
-          <div style="font-weight: 600; color: #1e293b;">核心牌義：${baseMeaning}</div>
-        `;
-      } finally {
-        tarotBtn.disabled = false;
-        tarotBtn.textContent = "🔄 重新抽取今日運勢牌卡";
+        recomputeSummaryShuttleAdvice();
+        updateWeatherDisplayAndAdvice(false);
       }
     }
 
